@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oddiy Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; }
+        .api-key-form, .chat-form { margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background-color: #e9ecef; }
+        .api-key-form input[type="text"], .chat-form input[type="text"] { width: calc(100% - 110px); padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .api-key-form button, .chat-form button { width: 100px; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .api-key-form button:hover, .chat-form button:hover { background-color: #0056b3; }
+        .chat-history { margin-top: 20px; border: 1px solid #ddd; padding: 10px; max-height: 400px; overflow-y: auto; background-color: #f8f9fa; border-radius: 5px; }
+        .message { margin-bottom: 10px; padding: 8px; border-radius: 5px; }
+        .message.user { background-color: #d1e7dd; text-align: right; }
+        .message.bot { background-color: #cfe2ff; text-align: left; }
+        .error { color: red; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Oddiy Chatbotingizni Yaratish</h1>
+
+        {% if error_message %}
+            <p class="error">{{ error_message }}</p>
+        {% endif %}
+
+        {% if not api_key_set %}
+            <div class="api-key-form">
+                <h2>OpenAI API Kalitingizni Kiriting</h2>
+                <form method="POST">
+                    <input type="text" name="api_key" placeholder="sk-..." required>
+                    <button type="submit">Saqlash</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="chat-history">
+                {% if chat_history %}
+                    {% for chat in chat_history %}
+                        <div class="message user"><b>Siz:</b> {{ chat.user }}</div>
+                        <div class="message bot"><b>Bot:</b> {{ chat.bot }}</div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: #666;">Suhbatni boshlash uchun xabar yozing.</p>
+                {% endif %}
+            </div>
+            <div class="chat-form">
+                <form method="POST">
+                    <input type="text" name="message" placeholder="Xabaringizni yozing..." required autocomplete="off">
+                    <button type="submit">Yuborish</button>
+                </form>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <form method="POST" action="{{ url_for('index') }}">
+                    <input type="hidden" name="api_key" value=""> {# API kalitini tozalash uchun #}
+                    <button type="submit" style="background-color: #dc3545; width: auto;">API kalitini o'zgartirish</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
